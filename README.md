@@ -10,27 +10,54 @@ API REST desarrollada con Node.js y Express para la gestión de notas. Permite r
 - Express  
 - MySQL  
 - dotenv  
-- Nodemon  
+- bcrypt  
+- jsonwebtoken (JWT)  
+- Joi
 
 ---
 
 ## 📂 Estructura del proyecto
 ```
 src/
-├── controllers/     # Manejan req y res
-├── routes/          # Endpoints REST
-├── services/        # Lógica de negocio y acceso a datos
-├── middlewares/     # Manejo de errores y validaciones
-└── config           # Configuración
+├── controllers/    # Manejan req y res
+├── services/       # Lógica de negocio y acceso a datos
+├── schemas/        # Validaciones con Joi
+├── middlewares/    # Manejo de errores y validaciones
+└── chelpers/       # Funciones reutilizables 
+└── routers/        # Definición de endpoints 
+└── db/             # Configuración de base de datos 
 ```
 ## 📌 La aplicación sigue una arquitectura en capas:
 
-**Routes → Controllers → Services → Database**
+**Routes → Middleware → Controllers → Services → Database**
 
 ### Esto permite:
 - Separar responsabilidades  
 - Mejorar la mantenibilidad  
 - Facilitar la escalabilidad  
+
+---
+
+## 🔐 Autenticación
+
+La API implementa autenticación basada en JWT.
+
+- El usuario inicia sesión con sus credenciales  
+- Se genera un token utilizando `jsonwebtoken`  
+- El token debe enviarse en los headers para acceder a rutas protegidas  
+- Un middleware (`auth.middleware.js`) se encarga de validar el token  
+
+---
+
+## ✅ Validación de datos
+
+Se utiliza Joi para validar los datos de entrada.
+
+- Los schemas están definidos en la carpeta `schemas/`  
+- Se utiliza un helper reutilizable para validar requests  
+- La validación se ejecuta antes de llegar a los controladores  
+
+Esto asegura que los datos sean correctos y evita errores en la lógica de negocio.
 
 ---
 
@@ -62,20 +89,39 @@ MYSQL_DB=notas
 npm run dev
 ```
 ## 📌 Endpoints
+
+### 👤 Usuarios
+| Método	| Endpoint	    | Descripción            | 
+|---------|---------------|------------------------| 
+| POST	  | /user/create  | Crear usuario          | 
+| POST	  | /user/login   | Iniciar sesión         | 
+
 ### 📝 Notas
 | Método	| Endpoint	 | Descripción            | 
 |---------|------------|------------------------| 
-| GET	    | /notes	   | Obtener todas las notas| 
-| GET	    | /notes/:id | Obtener una nota por ID| 
-| POST	  | /notes	   | Crear una nueva nota   | 
-| PUT	    | /notes/:id | Actualizar una nota    | 
-| DELETE	| /notes/:id | Eliminar una nota      | 
+| GET	    | /notes/list	   | Obtener todas las notas| 
+| GET	    | /notes/:noteId | Obtener una nota por ID| 
+| POST	  | /notes/create	 | Crear una nueva nota   | 
+| PUT	    | /api/notes/:id | Actualizar una nota    | 
+<!-- | DELETE	| /notes/:id | Eliminar una nota      |  -->
+
+### 📌 Las rutas de notas están protegidas con autenticación JWT.
 
 ## 🧠 Conceptos aplicados
 
 * Arquitectura en capas
 
+* Autenticación con JWT
+
+* Hash de contraseñas con bcrypt
+
+* Validación de datos con Joi
+
 * Manejo de rutas con Express
+
+* Middleware para lógica transversal
+
+* Separación de responsabilidades
 
 * Conexión a base de datos MySQL
 
@@ -86,6 +132,8 @@ npm run dev
 * Uso de variables de entorno con dotenv
 
 ## 🔒 Mejoras futuras
+
+* Roles y permisos
 
 * Documentación con Swagger
 
